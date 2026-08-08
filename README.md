@@ -1,15 +1,16 @@
 # Pong Singleplayer - AI
 
-A single-player classic Pong game built with Python and Pygame, featuring an predictive and simple AI opponent with multiple difficulty levels.
+A single-player classic Pong game built with Python and Pygame, featuring an predictive and simple BOT opponent with multiple difficulty levels.
 
 ## 🎮 Features
-* **Single-player Gameplay**: Play against a highly customizable AI.
-* **Dynamic AI Opponent**: The AI uses predictive physics (modulo reflection) to calculate the ball's trajectory, simulating human reaction times, and utilizing tactical targeting.
+* **Single-player Gameplay**: Play against a customizable BOT.
+* **Dynamic BOT Opponent**: Using predictive physics (modulo reflection) to calculate the ball's trajectory, simulating human reaction times, and utilizing tactical targeting.
 * **Adjustable Difficulty**: Switch between 4 difficulty levels on the fly during gameplay:
-  * `1`: **EASY** - Slower AI with high error margins.
-  * `2`: **NORMAL** - Balanced AI with tactics enabled.
-  * `3`: **HARD** - Fast AI with quick reaction times.
+  * `1`: **EASY** - Slower with high error margins.
+  * `2`: **NORMAL** - Balanced with tactics enabled.
+  * `3`: **HARD** - Fast with quick reaction times.
   * `4`: **INSANE** - Near-instant reaction and extreme precision.
+    (Still trying to balance the BOT for a more enjoyable game)
 * **Pause Functionality**: Easily pause and resume the game at any time.
 
 ## 🛠️ Requirements
