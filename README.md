@@ -25,10 +25,8 @@ A single-player classic Pong game built with Python and Pygame, featuring an pre
    ```
 3. Run the game:
    ```bash
-   python main.py
+   python Pong.py
    ```
-*(Note: Save the provided game code as `main.py` in the same directory)*
-
 ## ⌨️ Controls
 * **Move Up**: `UP Arrow`
 * **Move Down**: `DOWN Arrow`
