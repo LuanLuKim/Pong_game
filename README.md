@@ -1,6 +1,6 @@
 # Pong Singleplayer - AI
 
-A single-player classic Pong game built with Python and Pygame, featuring an intelligent, predictive AI opponent with multiple difficulty levels.
+A single-player classic Pong game built with Python and Pygame, featuring an predictive and simple AI opponent with multiple difficulty levels.
 
 ## 🎮 Features
 * **Single-player Gameplay**: Play against a highly customizable AI.
