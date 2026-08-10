@@ -17,34 +17,34 @@ FPS = 60
 COLOR_BG = (15, 23, 42)        # Dark Blue Slate
 COLOR_WHITE = (248, 250, 252)   # Off-white
 COLOR_PADDLE_PLAYER = (59, 130, 246)  # Blue
-COLOR_PADDLE_AI = (239, 68, 68)     # Red
+COLOR_PADDLE_BOT = (239, 68, 68)     # Red
 COLOR_BALL = (250, 204, 21)     # Yellow
 
-# Thiết lập mức độ khó AI
+# Thiết lập mức độ khó BOT
 DIFFICULTY_PRESETS = {
     "EASY": {
-        "AI_SPEED": 3.0,
+        "BOT_SPEED": 3.0,
         "REACTION_TIME": 1,  # 400 ms
         "ERROR": 30.0,
         "DEAD_ZONE": 20.0,
         "TACTICS": False,
     },
     "NORMAL": {
-        "AI_SPEED": 5.0,
+        "BOT_SPEED": 5.0,
         "REACTION_TIME": 0.7,  # 300 ms
         "ERROR": 25.0,
         "DEAD_ZONE": 15.0,
         "TACTICS": True,
     },
     "HARD": {
-        "AI_SPEED": 7.0,
+        "BOT_SPEED": 7.0,
         "REACTION_TIME": 0.50,  # 100 ms
         "ERROR": 20.0,
         "DEAD_ZONE": 10.0,
         "TACTICS": True,
     },
     "INSANE": {
-        "AI_SPEED": 9.0,
+        "BOT_SPEED": 9.0,
         "REACTION_TIME": 0.3,   # 10 ms
         "ERROR": 10.0,
         "DEAD_ZONE": 5,
@@ -53,17 +53,17 @@ DIFFICULTY_PRESETS = {
 }
 
 # Chọn độ khó mặc định ở đây: "EASY", "NORMAL", "HARD", "INSANE"
-AI_LEVEL = "NORMAL"
+BOT_LEVEL = "NORMAL"
 
 
 class Paddle:
     """Lớp quản lý vợt bóng (Paddle)."""
 
-    def __init__(self, x: float, y: float, width: int = 15, height: int = 100, is_ai: bool = False):
+    def __init__(self, x: float, y: float, width: int = 15, height: int = 100, is_BOT: bool = False):
         self.width = width
         self.height = height
         self.rect = pygame.Rect(x, y, self.width, self.height)
-        self.is_ai = is_ai
+        self.is_BOT = is_BOT
         self.speed = 8.0  # Tốc độ di chuyển người chơi
 
     @property
@@ -83,7 +83,7 @@ class Paddle:
             self.rect.bottom = SCREEN_HEIGHT
 
     def draw(self, surface: pygame.Surface) -> None:
-        color = COLOR_PADDLE_AI if self.is_ai else COLOR_PADDLE_PLAYER
+        color = COLOR_PADDLE_BOT if self.is_BOT else COLOR_PADDLE_PLAYER
         pygame.draw.rect(surface, color, self.rect, border_radius=4)
 
 
@@ -142,7 +142,7 @@ class Ball:
         bounce_angle = relative_intersect_y * max_bounce_angle
 
         # Đổi hướng bóng ra khỏi vợt
-        if paddle.rect.centerx < SCREEN_WIDTH // 2:  # AI (Bên trái)
+        if paddle.rect.centerx < SCREEN_WIDTH // 2:  # BOT (Bên trái)
             self.vx = self.speed * math.cos(bounce_angle)
             self.rect.left = paddle.rect.right  # Tránh dính bóng vào vợt
         else:  # Người chơi (Bên phải)
@@ -156,19 +156,19 @@ class Ball:
         pygame.draw.ellipse(surface, COLOR_BALL, self.rect)
 
 
-class ComputerAI:
+class ComputerBOT:
     """
-    AI thông minh:
+    BOT thông minh:
     - Phản ứng theo chu kỳ (Reaction time).
     - Mô phỏng nảy tường để dự đoán Y.
-    - Tạo sai số cố định theo chu kỳ dự đoán (không rung).
+    - Tạo sBOT số cố định theo chu kỳ dự đoán (không rung).
     - Có Dead zone khi ở gần mục tiêu.
     - Có chiến thuật nhắm vào góc xa vị trí người chơi.
     """
 
     def __init__(self, paddle: Paddle, difficulty_config: dict):
         self.paddle = paddle
-        self.speed = difficulty_config["AI_SPEED"]
+        self.speed = difficulty_config["BOT_SPEED"]
         self.reaction_time = difficulty_config["REACTION_TIME"]
         self.max_error = difficulty_config["ERROR"]
         self.dead_zone = difficulty_config["DEAD_ZONE"]
@@ -181,7 +181,7 @@ class ComputerAI:
     def predict_impact_y(self, ball: Ball, target_x: float) -> float:
         """
         Mô phỏng đường đi của bóng bao gồm các lần nảy tường
-        để tính điểm bóng chạm cột X của AI.
+        để tính điểm bóng chạm cột X của BOT.
         """
         # Nếu bóng đang bay sang hướng ngược lại (hướng về phía Player)
         if ball.vx >= 0:
@@ -218,7 +218,7 @@ class ComputerAI:
         return final_y + min_y
 
     def update(self, ball: Ball, player_paddle: Paddle, current_time: float) -> None:
-        """Cập nhật mục tiêu và di chuyển AI."""
+        """Cập nhật mục tiêu và di chuyển BOT."""
 
         # 1. Cập nhật dự đoán mục tiêu dựa trên Reaction Time
         if current_time - self.last_update_time >= self.reaction_time:
@@ -227,7 +227,7 @@ class ComputerAI:
             # Dự đoán vị trí bóng sẽ đến
             predicted_y = self.predict_impact_y(ball, self.paddle.rect.centerx)
 
-            # Tạo sai số mới duy nhất 1 lần cho chu kỳ này (không giật rung)
+            # Tạo sBOT số mới duy nhất 1 lần cho chu kỳ này (không giật rung)
             if self.max_error > 0:
                 self.current_error = random.uniform(-self.max_error, self.max_error)
             else:
@@ -236,7 +236,7 @@ class ComputerAI:
             # Chiến thuật chọn điểm đánh gây khó cho người chơi
             tactical_offset = 0.0
             if self.use_tactics and ball.vx < 0:
-                # Nếu người chơi đang đứng ở nửa trên, AI cố đánh bóng xuống nửa dưới
+                # Nếu người chơi đang đứng ở nửa trên, BOT cố đánh bóng xuống nửa dưới
                 if player_paddle.center_y < SCREEN_HEIGHT / 2:
                     tactical_offset = -self.paddle.height * 0.35
                 else:  # Ngược lại, đánh bóng lên nửa trên
@@ -262,21 +262,21 @@ class Game:
 
     def __init__(self):
         pygame.init()
-        pygame.display.set_caption(f"Pong Singleplayer - AI [{AI_LEVEL}]")
+        pygame.display.set_caption(f"Pong Singleplayer - BOT [{BOT_LEVEL}]")
         self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
         self.clock = pygame.time.Clock()
         self.font = pygame.font.SysFont("monospace", 36, bold=True)
         self.small_font = pygame.font.SysFont("sans-serif", 18)
 
         # Khởi tạo thực thể
-        self.ai_paddle = Paddle(x=25, y=SCREEN_HEIGHT // 2 - 50, is_ai=True)
-        self.player_paddle = Paddle(x=SCREEN_WIDTH - 40, y=SCREEN_HEIGHT // 2 - 50, is_ai=False)
+        self.BOT_paddle = Paddle(x=25, y=SCREEN_HEIGHT // 2 - 50, is_BOT=True)
+        self.player_paddle = Paddle(x=SCREEN_WIDTH - 40, y=SCREEN_HEIGHT // 2 - 50, is_BOT=False)
         self.ball = Ball()
 
-        config = DIFFICULTY_PRESETS.get(AI_LEVEL, DIFFICULTY_PRESETS["NORMAL"])
-        self.ai = ComputerAI(self.ai_paddle, config)
+        config = DIFFICULTY_PRESETS.get(BOT_LEVEL, DIFFICULTY_PRESETS["NORMAL"])
+        self.BOT = ComputerBOT(self.BOT_paddle, config)
 
-        self.score_ai = 0
+        self.score_BOT = 0
         self.score_player = 0
         
         self.pause = False  # Biến tạm dừng game
@@ -311,25 +311,25 @@ class Game:
         return True
     
     def set_difficulty(self, level: str) -> None:
-        global AI_LEVEL
-        AI_LEVEL = level
-        config = DIFFICULTY_PRESETS.get(AI_LEVEL, DIFFICULTY_PRESETS[level])
-        self.ai = ComputerAI(self.ai_paddle, config)
+        global BOT_LEVEL
+        BOT_LEVEL = level
+        config = DIFFICULTY_PRESETS.get(BOT_LEVEL, DIFFICULTY_PRESETS[level])
+        self.BOT = ComputerBOT(self.BOT_paddle, config)
         
         self.ball.reset(to_right=True)
-        self.score_ai = 0
+        self.score_BOT = 0
         self.score_player = 0
 
     def update(self) -> None:
-        """Cập nhật trạng thái bóng, điểm số và AI."""
+        """Cập nhật trạng thái bóng, điểm số và BOT."""
         current_time = time.time()
 
-        # Cập nhật bóng & AI
+        # Cập nhật bóng & BOT
         self.ball.update()
-        self.ai.update(self.ball, self.player_paddle, current_time)
+        self.BOT.update(self.ball, self.player_paddle, current_time)
 
         # Kiểm tra va chạm với vợt
-        self.ball.handle_paddle_collision(self.ai_paddle)
+        self.ball.handle_paddle_collision(self.BOT_paddle)
         self.ball.handle_paddle_collision(self.player_paddle)
 
         # Kiểm tra ghi điểm
@@ -338,8 +338,8 @@ class Game:
             self.score_player += 1
             self.ball.reset(to_right=False)
         elif self.ball.rect.right >= SCREEN_WIDTH:
-            # AI ghi điểm
-            self.score_ai += 1
+            # BOT ghi điểm
+            self.score_BOT += 1
             self.ball.reset(to_right=True)
 
     def draw(self) -> None:
@@ -356,19 +356,19 @@ class Game:
                 )
 
         # Vẽ Vợt & Bóng
-        self.ai_paddle.draw(self.screen)
+        self.BOT_paddle.draw(self.screen)
         self.player_paddle.draw(self.screen)
         self.ball.draw(self.screen)
 
         # Vẽ điểm số
         score_surface = self.font.render(
-            f"{self.score_ai}   {self.score_player}", True, COLOR_WHITE
+            f"{self.score_BOT}   {self.score_player}", True, COLOR_WHITE
         )
         score_rect = score_surface.get_rect(center=(SCREEN_WIDTH // 2, 40))
         self.screen.blit(score_surface, score_rect)
 
-        # Hiển thị độ khó AI ở góc
-        diff_text = self.small_font.render(f"AI Level: {AI_LEVEL}", True, (148, 163, 184))
+        # Hiển thị độ khó BOT ở góc
+        diff_text = self.small_font.render(f"BOT Level: {BOT_LEVEL}", True, (148, 163, 184))
         self.screen.blit(diff_text, (20, SCREEN_HEIGHT - 30))
 
         pygame.display.flip()
@@ -387,6 +387,6 @@ class Game:
         sys.exit()
 
 
-if __name__ == "__main__":
+if __name__ == "__mBOTn__":
     game = Game()
     game.run()
